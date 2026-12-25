@@ -80,6 +80,8 @@
       }
     </style>
 
+    <link rel="preload" href="./taban (1).glb" as="fetch" crossorigin />
+
     <script type="importmap">
       {
         "imports": {
@@ -104,6 +106,7 @@
       import * as THREE from "three";
       import { OrbitControls } from "three/addons/controls/OrbitControls.js";
       import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
       // ─── Global Uniforms ──────────────────────────────────────────────────────
       const gu = {
@@ -245,24 +248,31 @@
       const blob = new Blob(renderer);
 
       // ─── Models ───────────────────────────────────────────────────────────────
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath(
+        "https://unpkg.com/three@0.180.0/examples/jsm/libs/draco/gltf/",
+      );
       const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+
+      // start both downloads at the same time
+      const headPromise = loader.loadAsync("./taban.glb");
+      const helmetPromise = loader.loadAsync(
+        "https://threejs.org/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf",
+      );
 
       //const head = (await loader.loadAsync("./taban.glb")).scene.children[0];
       //head.geometry.rotateY(Math.PI * 0.01);
       //head.material = new THREE.MeshMatcapMaterial({ color: 0xffffff });
       //scene.add(head);
-      const head = (await loader.loadAsync("./taban.glb")).scene.children[0];
+      const head = (await headPromise).scene.children[0];
       head.geometry.rotateY(Math.PI * 0.01);
       //head.material = new THREE.MeshMatcapMaterial({ color: 0xffffff });
       head.scale.setScalar(4.724);
       head.position.set(0.226, -0.569, 0.63);
       scene.add(head);
 
-      const helmet = (
-        await loader.loadAsync(
-          "https://threejs.org/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf",
-        )
-      ).scene.children[0];
+      const helmet = (await helmetPromise).scene.children[0];
 
       const helmetUniforms = { texBlob: { value: blob.rtOutput.texture } };
 
